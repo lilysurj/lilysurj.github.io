@@ -47,7 +47,7 @@ export function AboutPage({ onBack, onBackStart, onNavigate }: { onBack: () => v
       >
         <div className="about-text" style={{ flex: '0 1 auto', maxWidth: 'clamp(300px, 45%, 560px)' }}>
           <p style={{ fontSize: '1.1rem', lineHeight: 1.75, opacity: 0.85, margin: '0 0 1.5rem' }}>
-            hey! i&#39;m lily, a student at <a href="https://www.hmc.edu/" target="_blank" rel="noreferrer" style={linkStyle}>harvey mudd</a> studying cs and math with a concentration in econ. i&#39;ve worked on national security with <a href="https://www.infragardlosangeles.org/" target="_blank" rel="noreferrer" style={linkStyle}>infragard</a> and the doj, and i&#39;ve done research in nlp and secure memory. in summer 2027, i&#39;ll be interning at palantir.
+            hey! i&#39;m lily, a student at <a href="https://www.hmc.edu/about/facts/" target="_blank" rel="noreferrer" style={linkStyle}>harvey mudd</a> studying cs and math with a concentration in econ. i&#39;ve worked on national security with <a href="https://www.infragardlosangeles.org/" target="_blank" rel="noreferrer" style={linkStyle}>infragard</a> and the doj, and i&#39;ve done research in nlp and secure memory. in summer 2027, i&#39;ll be interning at palantir.
           </p>
 
           <p style={{ fontSize: '1.1rem', lineHeight: 1.75, opacity: 0.85, margin: '0 0 1.5rem' }}>
