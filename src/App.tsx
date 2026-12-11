@@ -5,6 +5,7 @@ import { HomePage } from './components/HomePage'
 import { PageView } from './components/PageView'
 import { GalleryPage } from './components/GalleryPage'
 import { AboutPage } from './components/AboutPage'
+import { NotFoundPage } from './components/NotFoundPage'
 import { PageLoader, LOADER_FADE_MS } from './components/PageLoader'
 import { ALL_PHOTOS } from './galleryMeta'
 
@@ -18,9 +19,14 @@ const pageFromPath = (pathname: string): Page | null => {
   return (PAGES as readonly string[]).includes(slug) ? (slug as Page) : null;
 };
 
+// Home or one of the pages; anything else gets the 404 page
+const isKnownPath = (pathname: string) =>
+  pathname.replace(/^\/+|\/+$/g, '') === '' || pageFromPath(pathname) !== null;
+
 const pushPath = (page: Page | null) => {
   const path = page ? `/${page}` : '/';
-  if (pageFromPath(window.location.pathname) !== page) history.pushState(null, '', path);
+  const { pathname } = window.location;
+  if (!isKnownPath(pathname) || pageFromPath(pathname) !== page) history.pushState(null, '', path);
 };
 
 const MIN_LOADER_MS = 700;
@@ -43,6 +49,7 @@ const preloadPage = (page: Page | null) =>
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page | null>(() => pageFromPath(window.location.pathname));
+  const [notFound, setNotFound] = useState(() => !isKnownPath(window.location.pathname));
   const [returnedFromPage, setReturnedFromPage] = useState(false);
   const [loading, setLoading] = useState(false);
   const [blanking, setBlanking] = useState(false);
@@ -58,6 +65,7 @@ export default function App() {
     await wait(LOADER_FADE_MS);
     if (token !== navToken.current) return;
     if (page === null) setReturnedFromPage(true);
+    setNotFound(!isKnownPath(window.location.pathname));
     setCurrentPage(page);
 
     await ready;
@@ -77,6 +85,7 @@ export default function App() {
     setLoading(false);
     setBlanking(false);
     setReturnedFromPage(true);
+    setNotFound(false);
     setCurrentPage(null);
   };
 
@@ -91,7 +100,9 @@ export default function App() {
 
   return (
     <>
-      {currentPage === 'gallery' ? (
+      {notFound ? (
+        <NotFoundPage onHome={() => transitionTo(null)} />
+      ) : currentPage === 'gallery' ? (
         <GalleryPage onBack={handleBack} onBackStart={handleBackStart} onNavigate={transitionTo} />
       ) : currentPage === 'about' ? (
         <AboutPage onBack={handleBack} onBackStart={handleBackStart} onNavigate={transitionTo} />

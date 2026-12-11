@@ -114,3 +114,11 @@ body {
   0%   { transform: translateX(-3rem); }
   100% { transform: translateX(calc(100vw + 1rem)); }
 }
+
+@keyframes starSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="starSpin"] { animation: none !important; }
+}
