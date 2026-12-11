@@ -37,12 +37,14 @@ export function SiteNav({
   onCloseStart,
   startOpen = false,
   hideNavItems = false,
+  hideStar = false,
 }: {
   onNavigate?: (page: NavItem) => void;
   onClose?: () => void;
   onCloseStart?: () => void;
   startOpen?: boolean;
   hideNavItems?: boolean;
+  hideStar?: boolean;
 }) {
   const [navOpen, setNavOpen] = useState(startOpen);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -114,6 +116,9 @@ export function SiteNav({
           border: 'none',
           padding: 0,
           cursor: isAnimating ? 'default' : 'pointer',
+          opacity: hideStar ? 0 : 1,
+          visibility: hideStar ? 'hidden' : 'visible',
+          transition: 'opacity 0.5s ease, visibility 0.5s',
           zIndex: 60,
           lineHeight: 0,
         }}

@@ -1,12 +1,111 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CursorPhotoTrail } from './CursorPhotoTrail';
 import { TRAIL_PHOTOS } from '../galleryMeta';
 import { SiteNav } from './SiteNav';
 
 type NavItem = 'about' | 'words' | 'gallery' | 'projects';
 
+const NAME = 'lily surjadinata';
+const FLAP_TICK_MS = 300;
+// Every letter flips at least this many times, plus a few more the farther right it is
+const FLAP_MIN_FLIPS = 3;
+const FLAP_STAGGER_FLIPS = 0.17;
+// Like a real board, every tile is the same width while flipping (wide enough for Inter Black's widest letters)
+const TILE_WIDTH_EM = 0.66;
+// Keeps the row of tiles off the screen edges on phones
+const TILE_ROW_MARGIN_PX = 32;
+
+const FLAP_SETTLE_TICKS = Array.from(NAME).map((_, index) => FLAP_MIN_FLIPS + Math.round(index * FLAP_STAGGER_FLIPS));
+const FLAP_TOTAL_TICKS = Math.max(...FLAP_SETTLE_TICKS);
+// One extra tick after the last letter lands, so its flip finishes before the tiles fade
+const FLAP_DONE_TICK = FLAP_TOTAL_TICKS + 1;
+
+function shuffle<T>(items: T[]) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+// What the name shows at `tick`: settled letters stay put, and the rest swap places among
+// themselves, so every frame is an anagram of the name
+function scrambleName(tick: number) {
+  const shown = Array.from(NAME);
+  const slots = shown
+    .map((_, index) => index)
+    .filter(index => NAME[index] !== ' ' && tick < FLAP_SETTLE_TICKS[index]);
+  const letters = shuffle(slots.map(index => NAME[index]));
+  slots.forEach((index, i) => { shown[index] = letters[i]; });
+  return shown;
+}
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// One split-flap tile. Each change flips like the real mechanism: the old letter's top half falls
+// forward on the middle hinge, uncovering the new top half, then the new bottom half swings down over the old one.
+// The real letter stays in the flow (invisible while flipping) to hold the baseline.
+function FlapLetter({ letter, from, to, flipping, tick }: { letter: string; from: string; to: string; flipping: boolean; tick: number }) {
+  return (
+    <>
+      <span style={{ visibility: flipping ? 'hidden' : 'visible' }}>{letter}</span>
+      {flipping && (
+        <span key={tick}>
+          <span className="name-flap name-flap-top">{to}</span>
+          <span className="name-flap name-flap-bottom">{from}</span>
+          <span className="name-flap name-flap-top name-flap-fall">{from}</span>
+          <span className="name-flap name-flap-bottom name-flap-rise">{to}</span>
+        </span>
+      )}
+    </>
+  );
+}
+
 export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page: NavItem) => void; startOpen?: boolean }) {
-  const [wave, setWave] = useState({ run: 0, origin: 0 });
+  // Flaps in once on load, settling left to right
+  const [flap, setFlap] = useState(() => {
+    const animated = !prefersReducedMotion();
+    const tick = animated ? 0 : FLAP_DONE_TICK;
+    const shown = scrambleName(tick);
+    return { tick, animated, previous: shown, shown };
+  });
+  const done = flap.tick >= FLAP_DONE_TICK;
+
+  useEffect(() => {
+    if (done) return;
+    const id = setTimeout(() => {
+      setFlap(({ tick, animated, shown }) => ({ tick: tick + 1, animated, previous: shown, shown: scrambleName(tick + 1) }));
+    }, FLAP_TICK_MS);
+    return () => clearTimeout(id);
+  }, [flap.tick, done]);
+
+  // Each letter's own width (in em), read once the name settles so the tiles can ease back to normal spacing
+  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [settledWidths, setSettledWidths] = useState<number[] | null>(null);
+  useLayoutEffect(() => {
+    if (!done || !flap.animated) return;
+    setSettledWidths(letterRefs.current.map(letter => {
+      if (!letter) return TILE_WIDTH_EM;
+      return letter.getBoundingClientRect().width / parseFloat(getComputedStyle(letter).fontSize);
+    }));
+  }, [done, flap.animated]);
+
+  // Equal tiles make the name wider than its normal spacing, so on narrow screens the row shrinks to fit while flipping
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const [tileScale, setTileScale] = useState(1);
+  useLayoutEffect(() => {
+    if (!nameRef.current) return;
+    const fontSize = parseFloat(getComputedStyle(nameRef.current).fontSize);
+    const rowWidth = NAME.length * TILE_WIDTH_EM * fontSize;
+    setTileScale(Math.min(1, (window.innerWidth - TILE_ROW_MARGIN_PX) / rowWidth));
+  }, []);
+
+  const cellWidth = (index: number) => {
+    if (!flap.animated) return undefined;
+    return `${settledWidths ? settledWidths[index] : TILE_WIDTH_EM}em`;
+  };
+
   // Desktop-sized trail photos would cover most of a phone screen
   const isSmallScreen = window.matchMedia('(max-width: 640px)').matches;
 
@@ -29,7 +128,8 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
         touchAction: 'none',
       }}
     >
-      <SiteNav startOpen={startOpen} onNavigate={onNavigate} />
+      {/* Coming back from a page the nav is already open, so only hold the star back on a fresh load */}
+      <SiteNav startOpen={startOpen} hideStar={!startOpen && !done} onNavigate={onNavigate} />
 
       {/* Name — deliberately below trail z-index so photos can float over it */}
       <h1
@@ -53,29 +153,33 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
           zIndex: 2,
         }}
       >
+        {/* Each letter sits on a split-flap tile while flipping; the tiles fade once the name settles */}
         <span
-          aria-label="lily surjadinata"
-          style={{ pointerEvents: 'auto', whiteSpace: 'nowrap' }}
-          onPointerEnter={event => {
-            if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            const letters = Array.from(event.currentTarget.children);
-            const origin = letters.reduce((closest, letter, index) => {
-              const bounds = letter.getBoundingClientRect();
-              const closestBounds = letters[closest].getBoundingClientRect();
-              return Math.abs(event.clientX - (bounds.left + bounds.width / 2)) <
-                Math.abs(event.clientX - (closestBounds.left + closestBounds.width / 2)) ? index : closest;
-            }, 0);
-            setWave(previous => ({ run: previous.run + 1, origin }));
+          ref={nameRef}
+          aria-label={NAME}
+          className={done ? 'name-tiles name-tiles-done' : 'name-tiles'}
+          style={{
+            whiteSpace: 'nowrap',
+            display: 'inline-block',
+            transform: done ? 'none' : `scale(${tileScale})`,
+            transition: 'transform 700ms ease',
           }}
         >
-          {Array.from('lily surjadinata').map((letter, index) => (
-            <span
-              key={`${wave.run}-${index}`}
-              aria-hidden="true"
-              className={wave.run > 0 ? 'name-letter name-letter-wave' : 'name-letter'}
-              style={{ animationDelay: `${Math.abs(index - wave.origin) * 45}ms` }}
-            >
-              {letter === ' ' ? '\u00a0' : letter}
+          {Array.from(NAME).map((letter, index) => (
+            <span key={index} className="name-letter" aria-hidden="true" style={{ width: cellWidth(index) }}>
+              <span ref={element => { letterRefs.current[index] = element; }}>
+                {letter === ' '
+                  ? '\u00a0'
+                  : (
+                    <FlapLetter
+                      letter={letter}
+                      from={flap.previous[index]}
+                      to={flap.shown[index]}
+                      flipping={flap.animated && flap.tick <= FLAP_SETTLE_TICKS[index]}
+                      tick={flap.tick}
+                    />
+                  )}
+              </span>
             </span>
           ))}
         </span>

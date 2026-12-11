@@ -18,22 +18,72 @@ body {
 }
 
 .name-letter {
+  position: relative;
   display: inline-block;
+  text-align: center;
   pointer-events: none;
+  transition: width 700ms ease;
 }
 
-.name-letter-wave {
-  animation: nameWave 600ms ease-in-out;
+/* Split-flap tiles: a rounded card behind each letter and the hinge line across its middle */
+.name-tiles .name-letter::before,
+.name-tiles .name-letter::after {
+  content: '';
+  position: absolute;
+  left: 0.025em;
+  right: 0.025em;
+  transition: opacity 700ms ease 250ms;
 }
 
-@keyframes nameWave {
-  0%, 100% { transform: translateY(0); }
-  35% { transform: translateY(-0.22em); }
-  65% { transform: translateY(0.045em); }
+.name-tiles .name-letter::before {
+  top: -0.12em;
+  bottom: -0.12em;
+  z-index: -1;
+  border-radius: 0.08em;
+  background: #00227A;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .name-letter-wave { animation: none; }
+.name-tiles .name-letter::after {
+  top: calc(50% - 0.01em);
+  height: 0.02em;
+  z-index: 1;
+  background: #002FA7;
+}
+
+.name-tiles-done .name-letter::before,
+.name-tiles-done .name-letter::after {
+  opacity: 0;
+}
+
+/* One half of a tile, hinged at the tile's middle (its transform origin) */
+.name-flap {
+  position: absolute;
+  top: -0.12em;
+  bottom: -0.12em;
+  left: 0.025em;
+  right: 0.025em;
+  padding-top: 0.12em;
+  line-height: 1;
+  text-align: center;
+  border-radius: 0.08em;
+  background: #00227A;
+  backface-visibility: hidden;
+}
+
+.name-flap-top { clip-path: inset(0 0 50% 0); }
+.name-flap-bottom { clip-path: inset(50% 0 0 0); }
+
+.name-flap-fall { animation: flapFall 130ms ease-in forwards; }
+.name-flap-rise { animation: flapRise 130ms ease-out 130ms both; }
+
+@keyframes flapFall {
+  from { transform: perspective(400px) rotateX(0deg); }
+  to   { transform: perspective(400px) rotateX(-90deg); }
+}
+
+@keyframes flapRise {
+  from { transform: perspective(400px) rotateX(90deg); }
+  to   { transform: perspective(400px) rotateX(0deg); }
 }
 
 @keyframes flyLeft {
