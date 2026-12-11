@@ -119,6 +119,7 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
       imageSizeRange={isSmallScreen ? [110, 150] : [180, 240]}
       lifespanMs={1400}
       trailZIndex={1}
+      disabled={!done}
       style={{
         position: 'fixed',
         inset: 0,

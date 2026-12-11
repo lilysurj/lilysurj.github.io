@@ -19,6 +19,7 @@ interface CursorPhotoTrailProps {
   imageSizeRange?: [number, number];
   lifespanMs?: number;
   trailZIndex?: number;
+  disabled?: boolean;
   children?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
@@ -33,6 +34,7 @@ export function CursorPhotoTrail({
   imageSizeRange = [120, 180],
   lifespanMs = 600,
   trailZIndex = 50,
+  disabled = false,
   children,
   className,
   style,
@@ -92,7 +94,7 @@ export function CursorPhotoTrail({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || disabled) return;
 
     // Pointer events cover both mouse and touch; a tap also spawns, since touch has no hover movement
     const handlePointerMove = (e: PointerEvent) => {
@@ -129,7 +131,7 @@ export function CursorPhotoTrail({
       container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [spawnImage, spawnIntervalMs, minMovePx]);
+  }, [spawnImage, spawnIntervalMs, minMovePx, disabled]);
 
   return (
     <div
