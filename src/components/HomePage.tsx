@@ -63,9 +63,9 @@ function FlapLetter({ letter, from, to, flipping, tick }: { letter: string; from
 }
 
 export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page: NavItem) => void; startOpen?: boolean }) {
-  // Flaps in once on load, settling left to right
+  // Flaps in once on a fresh load of the home page, settling left to right; coming back from a page it's already settled
   const [flap, setFlap] = useState(() => {
-    const animated = !prefersReducedMotion();
+    const animated = !startOpen && !prefersReducedMotion();
     const tick = animated ? 0 : FLAP_DONE_TICK;
     const shown = scrambleName(tick);
     return { tick, animated, previous: shown, shown };
