@@ -37,6 +37,9 @@ body {
   inset: 0;
   background: var(--color-klein);
   overflow: auto;
+  /* Column so the footer can sit at the bottom of short pages */
+  display: flex;
+  flex-direction: column;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -45,6 +48,11 @@ body {
 
 .page-content {
   padding: 7rem 1.5rem 4rem var(--page-gutter);
+}
+
+.page-footer {
+  margin-top: auto;
+  padding: 0 1.5rem 2rem var(--page-gutter);
 }
 
 /* Type scale shared by every page */

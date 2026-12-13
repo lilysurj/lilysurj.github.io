@@ -8,7 +8,8 @@ export function AboutPage(props: PageProps) {
       <div
         className="page-content"
         style={{
-          minHeight: '100dvh',
+          // Fills the screen with the footer, so on a laptop nothing scrolls
+          flex: '1 0 auto',
           paddingTop: '6rem',
           display: 'flex',
           flexDirection: 'row',

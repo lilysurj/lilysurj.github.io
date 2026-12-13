@@ -729,3 +729,10 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 - `flyRight` (close) now turns -90 → -180 (left) instead of back to 0 (right); -180 looks the same as 0.
 - Verified headless: click at -32 → continues -32 → -90 smoothly; close turns -90 → -180. Note Playwright's normal `.click()` waits for the element to stop moving, so test mid-turn clicks with `el.click()` in evaluate. tsc/lint/build pass. Not committed or pushed.
 - Committed and pushed to main (deploys via GitHub Pages).
+
+## 2026-12-13 — Copyright footer
+- Added `<footer className="page-footer meta-text">© 2026 lily surjadinata</footer>` at the end of `PageShell`, so it shows at the bottom of every inner page (about, projects, gallery, words). Not on the home page (full-screen name + trail, nothing to scroll to).
+- `.page-footer` in `index.css`: left padding uses `--page-gutter` to line up with page text; small meta-text style (0.9rem, 60% opacity).
+- Year is fixed at 2026 (first publication), not computed.
+- tsc, lint, build pass; `dist` rebuilt. No visual check (Playwright isn't installed here). Not committed.
+- Follow-up: the footer made the about page always scroll, because its content was `minHeight: 100dvh` and the footer sat below that. Now `.page` is a flex column, about content is `flex: 1 0 auto`, and `.page-footer` has `margin-top: auto`, so content + footer share one screen (on other short pages the footer also sits at the bottom). Estimated about height at 1280 wide is ~635px, which should fit a 1366×768 laptop (~650px browser viewport). Not checked on screen: the Chrome extension wasn't connected and Playwright isn't installed. Rebuilt `dist`. Not committed.

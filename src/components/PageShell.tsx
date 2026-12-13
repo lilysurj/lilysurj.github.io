@@ -5,7 +5,7 @@ import type { Page } from '../pages';
 export type PageProps = { onBack: () => void; onBackStart?: () => void; onNavigate?: (page: Page) => void };
 
 // Shared frame for every inner page: blue background, fade-in, and the open nav,
-// whose links fade away once you scroll down.
+// whose links fade away once you scroll down, plus the copyright footer.
 export function PageShell({ onBack, onBackStart, onNavigate, hideNav = false, children }: PageProps & { hideNav?: boolean; children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -24,6 +24,7 @@ export function PageShell({ onBack, onBackStart, onNavigate, hideNav = false, ch
         <SiteNav startOpen hideNavItems={isScrolled} onNavigate={onNavigate} onCloseStart={onBackStart} onClose={onBack} />
       </div>
       {children}
+      <footer className="page-footer meta-text">© 2026 lily surjadinata</footer>
     </div>
   );
 }
