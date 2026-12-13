@@ -721,3 +721,11 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 - `starPulse` keyframes (`index.css`) now rotate the closed nav star 0→90deg over the first 40% of the 2s loop (where it used to grow and shrink), then hold until the loop restarts. No scale change. The star is four-fold symmetric, so jumping from 90deg back to 0deg at the loop point doesn't show. Kept the keyframe name so SiteNav needs no change. Not committed.
 - Follow-up: user still saw the pulse because the server on :4173 is `vite preview`, which serves the old `dist/` build. Rebuilt; `dist` CSS now has the rotate keyframes. Use `npm run dev` for live changes, or rebuild before checking preview.
 - Doubled the pause between star turns: loop 2s → 3.2s, turn ends at 25% (still 0.8s), pause now 2.4s (was 1.2s). Rebuilt `dist`.
+- Committed all pending work (shared page shell/styles cleanup + star rotation) as 2efae35 and pushed to main; GitHub Pages deploy ran.
+
+## 2026-12-13 — Nav star always turns left, click continues mid-turn
+- Idle loop `starPulse` now turns 0 → -90deg (left), matching the open turn.
+- `flyLeft` starts from `var(--start-angle)`. On click, SiteNav reads the star's live angle (`DOMMatrix` of computed transform), normalized to (-90, 0]; the pause at -90 counts as 0 so it still gets a full quarter turn.
+- `flyRight` (close) now turns -90 → -180 (left) instead of back to 0 (right); -180 looks the same as 0.
+- Verified headless: click at -32 → continues -32 → -90 smoothly; close turns -90 → -180. Note Playwright's normal `.click()` waits for the element to stop moving, so test mid-turn clicks with `el.click()` in evaluate. tsc/lint/build pass. Not committed or pushed.
+- Committed and pushed to main (deploys via GitHub Pages).

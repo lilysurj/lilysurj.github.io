@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 
 import { PAGES as NAV_ITEMS, type Page as NavItem } from '../pages';
 
@@ -48,12 +48,15 @@ export function SiteNav({
   const [navOpen, setNavOpen] = useState(startOpen);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [startAngle, setStartAngle] = useState(0);
+  const starRef = useRef<HTMLButtonElement>(null);
   const [revealed, setRevealed] = useState<Set<NavItem>>(
     startOpen ? new Set(NAV_ITEMS) : new Set()
   );
 
   const openNav = () => {
     if (navOpen || isAnimating) return;
+    setStartAngle(currentTurn());
     setIsAnimating(true);
 
     NAV_ITEMS.forEach(item => {
@@ -66,6 +69,16 @@ export function SiteNav({
       setNavOpen(true);
       setIsAnimating(false);
     }, 1200);
+  };
+
+  // Angle of the idle turn right now, in (-90, 0]. The pause sits at -90, which looks like 0,
+  // so it counts as 0 and the click still gets a full quarter turn.
+  const currentTurn = () => {
+    if (!starRef.current) return 0;
+    const m = new DOMMatrix(getComputedStyle(starRef.current).transform);
+    const angle = Math.atan2(m.b, m.a) * 180 / Math.PI;
+    const turn = -((((-angle) % 90) + 90) % 90);
+    return turn < -89.5 ? 0 : turn;
   };
 
   const closeNav = () => {
@@ -103,6 +116,7 @@ export function SiteNav({
   return (
     <>
       <button
+        ref={starRef}
         onClick={navOpen ? closeNav : openNav}
         aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
         style={{
@@ -111,6 +125,7 @@ export function SiteNav({
           left: '1.5rem',
           transform: arrowTransform,
           animation: arrowAnimation,
+          '--start-angle': `${startAngle}deg`,
           background: 'none',
           border: 'none',
           padding: 0,
@@ -120,7 +135,7 @@ export function SiteNav({
           transition: 'opacity 0.5s ease, visibility 0.5s',
           zIndex: 60,
           lineHeight: 0,
-        }}
+        } as CSSProperties}
       >
         <StarIcon style={{ width: 32, height: 32 }} />
       </button>

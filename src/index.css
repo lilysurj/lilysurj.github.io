@@ -199,15 +199,17 @@ body {
 }
 
 @keyframes flyLeft {
-  0%   { transform: translateX(calc(100vw - 5rem)) rotate(0deg);   animation-timing-function: ease-in-out; }
+  /* --start-angle: where the idle turn was when clicked, so the turn continues instead of restarting */
+  0%   { transform: translateX(calc(100vw - 5rem)) rotate(var(--start-angle, 0deg)); animation-timing-function: ease-in-out; }
   25%  { transform: translateX(calc(100vw - 5rem)) rotate(-90deg); animation-timing-function: linear; }
   100% { transform: translateX(0) rotate(-90deg); }
 }
 
 @keyframes flyRight {
-  0%   { transform: translateX(0) rotate(-90deg); animation-timing-function: ease-in-out; }
-  25%  { transform: translateX(0) rotate(0deg);   animation-timing-function: linear; }
-  100% { transform: translateX(calc(100vw - 5rem)) rotate(0deg); }
+  /* Turns left to -180deg, which looks the same as 0deg, so every turn goes the same way */
+  0%   { transform: translateX(0) rotate(-90deg);  animation-timing-function: ease-in-out; }
+  25%  { transform: translateX(0) rotate(-180deg); animation-timing-function: linear; }
+  100% { transform: translateX(calc(100vw - 5rem)) rotate(-180deg); }
 }
 
 @keyframes contactStarGrow {
@@ -217,9 +219,9 @@ body {
 }
 
 @keyframes starPulse {
-  /* Four-fold symmetric star, so 90deg wraps back to 0deg seamlessly */
+  /* Four-fold symmetric star, so -90deg wraps back to 0deg seamlessly */
   0%        { transform: translateX(calc(100vw - 5rem)) rotate(0deg); }
-  25%, 100% { transform: translateX(calc(100vw - 5rem)) rotate(90deg); }
+  25%, 100% { transform: translateX(calc(100vw - 5rem)) rotate(-90deg); }
 }
 
 @keyframes loaderShoot {
