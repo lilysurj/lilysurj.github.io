@@ -3,7 +3,7 @@ import leftHand from '../assets/left-hand-trans.png';
 import rightHand from '../assets/right-hand-trans.png';
 
 const StarIcon = ({ style }: { style?: CSSProperties }) => (
-  <svg viewBox="0 0 24 24" fill="#FFFCEE" aria-hidden="true" style={style}>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={style}>
     <path d="M12 0 L13.77 10.23 L24 12 L13.77 13.77 L12 24 L10.23 13.77 L0 12 L10.23 10.23 Z" />
   </svg>
 );
@@ -68,7 +68,7 @@ export const IntroOverlay: FC = () => {
       style={{
         position: 'fixed',
         inset: 0,
-        background: '#002FA7',
+        background: 'var(--color-klein)',
         overflow: 'hidden',
         zIndex: 100,
         opacity: isFading ? 0 : 1,
@@ -147,7 +147,7 @@ export const IntroOverlay: FC = () => {
       {/* Skip button */}
       <button
         onClick={dismiss}
-        className="fixed bottom-6 right-6 z-50 text-sm text-[#EEFEEE]/50 transition-colors duration-200 hover:text-[#EEFEEE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EEFEEE]/60"
+        className="fixed bottom-6 right-6 z-50 text-sm text-ivory/50 transition-colors duration-200 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/60"
         aria-label="Skip intro"
       >
         Skip

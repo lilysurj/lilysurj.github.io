@@ -615,3 +615,109 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 ## 2026-11-19 — Remove home header bar
 - Removed the solid blue 6rem band behind the nav on the home page (`showOverlay` in `SiteNav.tsx`, only used by `HomePage.tsx`); deleted the prop entirely. Nav links and star stay, and still sit above the cursor trail (z 55/60 vs trail z 1). Build and lint pass. Not committed yet.
 - Pushed on top of the user's GitHub commit ccc4702 that deleted les_cocottes.JPG (pulled with rebase, file stays deleted).
+
+## 2026-11-19 — Remove les cocottes caption
+- Deleted the leftover `'les_cocottes.JPG'` caption from `galleryMeta.ts` (photo was deleted on GitHub in ccc4702). Build passes. Not committed or pushed, per user.
+
+## 2026-11-19 — Split-flap name
+- Replaced the hover wiggle on the home page name with a split-flap effect. `HomePage.tsx` has a new `FlapLetter` component: each tile flips through random letters every 70ms (a quick top-hinged `rotateX` drop, `nameFlap` keyframes in `index.css`) and then lands on its real letter. Plays on load from the left and again on hover from the letter nearest the cursor. Skipped for touch hover and for prefers-reduced-motion.
+- Each tile only flips through letters about as wide as its final one (`FLAP_CHAR_GROUPS`), since Inter isn't monospaced and wide letters spilled over the narrow `l`/`i` slots. The real letter stays in the flow, hidden, so the name's width never shifts.
+- Removed the `nameWave` CSS. Checked: build and lint pass; headless Chrome frames show it mid-flip and settled. Not committed yet.
+
+## 2026-11-19 — Split-flap: load only, slower
+- Removed the hover replay (the `onPointerEnter` handler and the run/origin state) so the name only flaps once on load, left to right. Slowed it down: `FLAP_TICK_MS` 70 → 130 and the `nameFlap` flip 70ms → 120ms, so the whole name settles in about 1.7s. Build and lint pass. Not committed yet.
+
+## 2026-11-19 — Split-flap: slower flips, same total
+- User liked the ~1.7s total but each flip felt too fast. Fewer, slower flips: `FLAP_TICK_MS` 130 → 250, `nameFlap` 120ms → 220ms, `FLAP_MIN_FLIPS` 4 → 3, `FLAP_STAGGER_FLIPS` 0.6 → 0.27 (last letter: 7 flips × 250ms ≈ 1.75s). Build and lint pass. Not committed yet.
+
+## 2026-11-19 — Split-flap: anagrams of the name
+- Flaps now show rearrangements of the name instead of random letters. `HomePage.tsx` drives one shared tick (`setTimeout` per tick in `HomePage`); `scrambleName(tick)` keeps settled letters in place and shuffles the unsettled ones among their own slots, narrow letters (`NARROW_LETTERS`) only with narrow ones so nothing spills. Every frame is an anagram of "lily surjadinata". `FlapLetter` is now presentational. Timing unchanged (250ms ticks, ~1.75s total); reduced motion starts fully settled.
+- Checked: build and lint pass; headless Chrome mid-frame showed "lily sdtiuajanra", final frame the real name. Not committed yet.
+
+## 2026-11-19 — Split-flap: full tumble
+- Each flip is now a full turn instead of a drop-in from the top: `nameSpin` rotates `rotateX(90deg → -270deg)` linearly over one tick (center origin, `backface-visibility: hidden`), so a letter comes in from the top, passes the viewer, goes down through the bottom and around the back before the next one comes in. On its settle tick the real letter does `nameLand` (90deg → 0, 260ms ease-out) so it stops facing the viewer. Tick length is passed to CSS as `--flap-tick`.
+- To keep each turn from feeling rushed and the total about the same: `FLAP_TICK_MS` 250 → 300, `FLAP_STAGGER_FLIPS` 0.27 → 0.17 (3–6 turns per letter, ~1.8s total). Added `animated` to the flap state so reduced motion doesn't play the landing.
+- Checked: build and lint pass; headless frames show anagram frames and the settled name. Headless screenshots don't capture the rotation itself, so the motion is unverified by eye. Not committed yet.
+
+## 2026-11-19 — Split-flap: landing motion for every flip
+- User only liked the final landing, not the full tumble on the scrambled letters. Removed `nameSpin`/`.name-letter-spin` and the `--flap-tick` variable; every scrambled flip now uses the same `nameLand` motion (in from the top, `rotateX(90deg → 0)`, 260ms ease-out, center origin) as the final letter. Timing constants unchanged (300ms ticks, ~1.8s total). Build and lint pass. Not committed yet.
+
+## 2026-11-19 — Hide menu star until name loads
+- `SiteNav.tsx`: new `hideStar` prop (opacity 0 + visibility hidden, 0.5s fade). `HomePage.tsx` passes `hideStar` while the split-flap is still running, so the star fades in once the name is settled. Not applied when `startOpen` (coming back from a page with the nav already open), so the nav close/return animation isn't broken.
+- Checked: build and lint pass; headless Chrome shows no star at 1s, star at 3.5s. Not committed yet.
+
+## 2026-12-11 — HMC link
+- `AboutPage.tsx`: "harvey mudd" link now points to https://www.hmc.edu/about/facts/. Build passes. Committed only that file (1358706) and pushed to main; GitHub Pages deploy succeeded. The other uncommitted changes (HomePage, SiteNav, galleryMeta, index.css) were left uncommitted.
+
+## 2026-12-11 — Palantir link
+- `AboutPage.tsx`: linked "palantir" to https://www.palantir.com/ (same target/rel/linkStyle as the other bio links). Build passes. Not committed or pushed yet.
+- `AboutPage.tsx`: reworded to "i've done national security work with infragard and the doj" (infragard link kept). Build passes. Not committed or pushed yet.
+- Committed both About edits as feda5e5 (only `AboutPage.tsx`) and pushed; deploy run 48853494987 succeeded and the live bundle has both changes. Other local changes still uncommitted.
+
+## 2026-12-11 — Split-flap tiles
+- Home name: each letter (and the space) now sits on a rounded dark-blue (#00227A) tile with a thin hinge line across the middle while the split-flap runs; tiles fade out (700ms, 250ms delay) once the name settles. CSS pseudo-elements in `index.css` (`.name-tiles`, `.name-tiles-done`), class toggled in `HomePage.tsx`. Reduced-motion users never see tiles. Build passes; checked with headless Chrome screenshots mid-animation and after. Not committed.
+- Reworked per user (ref: Reddit 6-character split-flap build): every tile is now the same width (0.66em) while flipping, and each flip is hinged at the middle (old top half falls, new bottom half swings down; 130ms each). Scramble no longer groups narrow/wide letters. After the last letter lands the tiles fade and each cell eases from tile width to the letter's own width (measured at that moment), so the settled name has normal spacing. On narrow screens the tile row scales down to fit while flipping. Star now waits for `done` (one tick after the last landing). Build + lint pass; headless screenshots at 1280px mid-flip and settled look right. Phone width not truly verified (headless Chrome's minimum window is wider than 375px). Not committed.
+- Committed the split-flap animation (HomePage, SiteNav, index.css) as e61d6e0 and pushed; deploy succeeded and live bundle has it. `galleryMeta.ts` (les_cocottes caption cleanup) and `handoff.md` still uncommitted.
+- Split-flap now only plays on a fresh load of home: `animated` also requires `!startOpen` (App sets `returnedFromPage` on every route back to home: nav close, nav link, browser back). Build + lint pass; fresh load still flips (headless screenshot). Not committed.
+- Committed as 209c160 and pushed; deploy succeeded.
+
+## 2026-12-11 — Custom 404 page
+- New `src/components/NotFoundPage.tsx`: Klein blue/ivory like the other pages, nav bar open (`SiteNav startOpen`), big "4✦4" with the nav star slowly spinning in place of the 0 (`starSpin` in `index.css`, turned off for reduced motion), the line "this page drifted off somewhere. it might have moved, or it never existed." and a "take me home" link that goes home with the loader transition.
+- `App.tsx`: `isKnownPath` (home or one of PAGES); a `notFound` state shows the 404 page for any other path, including when you get there with browser back/forward. `pushPath` now also pushes when you leave an unknown path, so going home from /whatever changes the URL to /.
+- `vite.config.ts`: build also copies `index.html` to `dist/404.html`, which GitHub Pages serves for missing paths, so they load the app and show this page.
+- Checked: build + lint pass; ran `vite preview` with headless Chrome on /nope/missing (1280px) and /xyz (500px) and both rendered correctly. Didn't test clicking through in a real browser. Not committed.
+- Cursor trail now waits for the split-flap: `CursorPhotoTrail` has a `disabled` prop (no pointer listeners while true); `HomePage` passes `disabled={!done}`. When the flap is skipped (coming back to home, reduced motion) `done` is already true, so the trail works right away. Build + lint pass. Not committed.
+- Started `vite preview` on http://localhost:4173 so the user can try the 404 page (e.g. /some-missing-page) before pushing.
+- Committed as 209c160 (only the startOpen line) and pushed; first Pages deploy failed on GitHub's side ("Deployment failed, try again later"), re-ran the failed job and it succeeded. Meanwhile other uncommitted edits appeared that weren't made by this session (App.tsx, CursorPhotoTrail.tsx, HomePage.tsx +1 line, index.css, vite.config.ts, new NotFoundPage.tsx); left untouched.
+- 404 page reworked per user: heading is "404" with the spinning star to its right at 0.525em (25% smaller than the original 0.7em); removed the "drifted off" line and the nav bar (`NotFoundPage` now only takes `onHome`); link text "back to home". Build + lint pass. Preview still running at localhost:4173. Not committed.
+- Pushed: f1d0410 (404 page: NotFoundPage, App, index.css, vite.config) and 71ea032 (cursor trail waits for split-flap). Deploy succeeded. Stopped the local preview server. `galleryMeta.ts` and `handoff.md` still uncommitted.
+- `AboutPage.tsx`: bio line now "i've done national security work with infragard and the doj, and research in nlp and secure memory." Build passes. Not committed.
+- Committed the about line as 4d61e50 (only `AboutPage.tsx`) and pushed; deploy succeeded. `galleryMeta.ts` and `handoff.md` still uncommitted.
+
+## 2026-12-13 — Removed stale scaffold permission rules
+- User ran `cp -r /tmp/pw-scaffold/src/* …/src/` after seeing the startup "allow rule … allows any option at its *" warning, thinking it was an instruction. It failed harmlessly (`/tmp/pw-scaffold` no longer exists), so no files changed.
+- Removed both `cp -r /tmp/pw-scaffold/...` allow rules from `.claude/settings.local.json` (leftovers from the initial scaffold) so the warning goes away. `galleryMeta.ts` and `handoff.md` still uncommitted.
+
+## 2026-12-13 — Projects page with prana and walkwise
+- New `src/components/ProjectsPage.tsx` (same blue/ivory layout as About) listing prana and walkwise, each with a short lowercase blurb in the user's voice (no em dashes) and links: prana → GitHub (aidanchen00/la_hacks) + YouTube demo; walkwise → GitHub (kavyaummethala/WalkWise). Projects live in a `PROJECTS` array at the top of the file.
+- `App.tsx` routes `projects` to `ProjectsPage` (PageView placeholder now only used for `words`). Build + lint pass. Not viewed in a browser. Not committed.
+- Added Prana Devpost link (https://devpost.com/software/prana-29zosj) and "we built it at accelathon." to the walkwise blurb. Build + lint pass. Not committed.
+- WalkWise blurb now ends "we built it at accelathon and won best technical." (moved the accelathon line to the end). Build passes. Not committed.
+- Started `vite preview` at http://localhost:4173 and opened /projects for the user to check.
+- Cut the corny 9pm/grandma line from the prana blurb; it now ends "we built it at la hacks 2026." Rebuilt; preview at localhost:4173 serves the new build.
+- Projects layout: links now sit in a column to the right of each blurb (`.project-row` grid, paragraph max 640px, 4rem gap); on screens ≤640px they drop back under the paragraph in a row. Tightened top padding and spacing between projects. Build + lint pass; checked with headless screenshots at 1440px and 420px (the 420px shot looked cut off on the right, same as the nav, likely headless Chrome's minimum window width). Not committed.
+- Projects page now has two big headings, "research" (secure memory: CXL/gem5/SPEC CPU2017 at Pomona's computer architecture lab with Prof. Samuel Thomas, link 'lab' → https://pomona-pcal.github.io/) and "hackathons" (prana, walkwise). Data split into RESEARCH and HACKATHONS arrays. Blurb text is the user's own. Build + lint pass. Not committed.
+- Added 'survivor nlp' under research (CMC stats lab, ~900 confessionals, 8 themes; links github → STATS-Lab-at-CMC/survivor-data-analysis, lab → statslabatcmc.com). Tightened the user's draft. Build + lint pass. Not committed.
+- Removed the survivor nlp github link; only 'lab' remains. Build passes. Not committed.
+- Rewrote all four project blurbs to be more technical (secure memory: encryption/verification latency + placement policies; survivor: nlp scoring + theme vs. longevity; prana: gpt-4o-mini router, 9 fetch.ai agents, world id; walkwise: 0–100 score, 70/30 crime/lighting weights, 150m). Build passes. Not committed.
+- User edited walkwise blurb to "we built it at the claremont accelathon and won best technical product." Keep that wording. Rebuilt; preview at localhost:4173. Not committed (ProjectsPage.tsx, App.tsx; galleryMeta.ts still separate).
+- Inspired by teammate Aidan's site: each project now has small outlined topic tags under its name and an optional muted "built with …" stack line under the blurb (none for survivor nlp, stack unknown). WalkWise stack taken from its package.json/README. Blurbs unchanged. Build + lint pass; headless screenshot at 1440px looks right. Not committed.
+- Tags are now plain text joined with ' · ' (no pill borders). Build passes. Not committed.
+- Filled in walkwise stack from hackathons/Accelathon- (package.json, server.js API calls): react, vite, express, mapbox gl js, mapbox directions + geocoding, la open data (lapd crime + street lights), besttime, claude haiku 4.5. Build passes. Not committed.
+- Projects page nav items now fade out after scrolling 80px, same as gallery (`isScrolled` + `hideNavItems` on SiteNav). Build passes. Not committed.
+- Rewrote survivor nlp blurb from ~/Downloads/survivor_exploratory_analysis (1).py: inductive n-gram/tf-idf/co-occurrence exploration → weighted keyword lexicons for 8 constructs → per-player mean scores correlated with within-season longevity percentile; identity-divided seasons (Panama age+gender, Cook Islands race) vs standard. Added stack line python, pandas, scikit-learn, matplotlib. Build passes. Not committed.
+- Project paragraphs now take ~2/3 of the width (`.project-row` columns 2fr / 1fr, links in the right third). Phone layout unchanged. Build passes. Not committed.
+- Section headings (research, hackathons) shrunk 25%: clamp(2.5rem, 6vw, 4.5rem) → clamp(1.875rem, 4.5vw, 3.375rem). Build passes. Not committed.
+- Projects content left padding 1.5rem → 4.5rem so the fixed star (left 1.5rem, 32px) never overlaps text when scrolling; matches the phone nav's left-[4.5rem]. Build passes. Not committed.
+
+## 2026-12-13 — Shared page shell + type scale
+- `index.css`: `:root` tokens `--klein`, `--ivory`, `--page-gutter: 4.5rem` (clears the fixed nav star so it never crosses text). Shared classes: `.page`/`.page-visible` (fixed blue page + fade-in), `.page-content` (padding 7rem 1.5rem 4rem gutter), type scale `.page-title`, `.section-title`, `.item-title`, `.body-text`, `.meta-text`, and `.text-link` (works on <a> and <button>).
+- New `src/components/PageShell.tsx`: fade-in, open SiteNav, nav links fade after 80px scroll, optional `hideNav` (gallery lightbox). Exports `PageProps`. `SiteNav` now exports `type Page`.
+- About, Projects, Gallery, PageView (words) use PageShell; NotFoundPage uses `.page`/`.page-content`/`.page-title`/`.text-link`. Duplicate Page types, fade-in effects, and inline font styles removed. About now also fades the nav on scroll (it comes from the shell).
+- Gallery photo grid stays edge to edge (no gutter; it's photos, not text); its empty-state text uses the gutter.
+- Small visual change: tags and "built with" lines share `.meta-text` (opacity 0.6; were 0.7 / 0.55).
+- tsc, build, lint pass; headless screenshots of about/projects/gallery/404 look right. Not committed.
+
+## 2026-12-13 — Dedup cleanup (colors, page list, styles)
+- Colors defined once in `index.css` `@theme` (`--color-klein`, `--color-klein-dark`, `--color-ivory`; also gives Tailwind classes `bg-klein`/`text-ivory`). `body` sets klein background + ivory text, so components inherit instead of repeating hex codes. Star SVGs use `fill="currentColor"`. Link underline uses `color-mix(... currentColor 40% ...)`. Only one-off black lightbox overlays and the unused demo still have literal colors.
+- IntroOverlay skip button used `#EEFEEE` (looked like an ivory typo); now `text-ivory`.
+- One list of pages: new `src/pages.ts` (`PAGES`, `Page`), used by App, SiteNav, PageShell, PageView, and `vite.config.ts` (added to tsconfig.node include). Removed the "keep in sync" duplicates.
+- Project entries moved to `src/projects.ts`; ProjectsPage is just layout.
+- Inline `<style>` blocks (About, Projects) moved into `index.css` (`.project-row`, `.project-links`, about mobile rules). Gallery lightbox arrows/close share `.icon-button` (hover via CSS, no JS handlers).
+- Deleted unused Vite boilerplate: `src/App.css`, `src/assets/react.svg`, `src/assets/vite.svg` (git rm). `CursorPhotoTrailDemo.tsx` is also unused; left it, asked user.
+- tsc, build, lint pass; home + projects screenshots render. Fade-in now starts from blue instead of white since body is blue. Not committed.
+
+## 2026-12-13 — Nav star rotates instead of pulsing
+- `starPulse` keyframes (`index.css`) now rotate the closed nav star 0→90deg over the first 40% of the 2s loop (where it used to grow and shrink), then hold until the loop restarts. No scale change. The star is four-fold symmetric, so jumping from 90deg back to 0deg at the loop point doesn't show. Kept the keyframe name so SiteNav needs no change. Not committed.
+- Follow-up: user still saw the pulse because the server on :4173 is `vite preview`, which serves the old `dist/` build. Rebuilt; `dist` CSS now has the rotate keyframes. Use `npm run dev` for live changes, or rebuild before checking preview.
+- Doubled the pause between star turns: loop 2s → 3.2s, turn ends at 25% (still 0.8s), pause now 2.4s (was 1.2s). Rebuilt `dist`.

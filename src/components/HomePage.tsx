@@ -124,7 +124,7 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
         position: 'fixed',
         inset: 0,
         overflow: 'hidden',
-        background: '#002FA7',
+        background: 'var(--color-klein)',
         // Let finger drags draw the trail instead of panning or zooming the page
         touchAction: 'none',
       }}
@@ -142,7 +142,6 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
           justifyContent: 'center',
           textAlign: 'center',
           padding: '0 1rem',
-          color: '#FFFCEE',
           // The 2.5rem floor would overflow phones narrower than ~360px, so shrink with the viewport there
           fontSize: 'clamp(min(2.5rem, 11vw), 6.5vw, 6rem)',
           fontWeight: 900,

@@ -10,31 +10,12 @@ export function NotFoundPage({ onHome }: { onHome: () => void }) {
   }, []);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: '#002FA7',
-        color: '#FFFCEE',
-        opacity: visible ? 1 : 0,
-        transition: 'opacity 0.3s ease',
-        overflow: 'auto',
-      }}
-    >
-      <div
-        style={{
-          paddingTop: '8rem',
-          paddingLeft: '1.5rem',
-          paddingRight: '1.5rem',
-          maxWidth: '800px',
-        }}
-      >
+    <div className={visible ? 'page page-visible' : 'page'}>
+      <div className="page-content" style={{ paddingTop: '8rem' }}>
         <h1
+          className="page-title"
           style={{
             fontSize: 'clamp(5rem, 16vw, 12rem)',
-            fontWeight: 900,
-            letterSpacing: '-0.03em',
-            lineHeight: 1,
             margin: '0 0 2.5rem',
             display: 'flex',
             alignItems: 'center',
@@ -51,21 +32,7 @@ export function NotFoundPage({ onHome }: { onHome: () => void }) {
           />
         </h1>
 
-        <button
-          onClick={onHome}
-          style={{
-            color: 'inherit',
-            textDecoration: 'underline',
-            textDecorationColor: 'rgba(255,252,238,0.4)',
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            font: 'inherit',
-            fontSize: '1.1rem',
-            opacity: 0.85,
-            cursor: 'pointer',
-          }}
-        >
+        <button onClick={onHome} className="text-link body-text">
           back to home
         </button>
       </div>

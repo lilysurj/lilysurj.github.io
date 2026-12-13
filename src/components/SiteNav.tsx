@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 
-const NAV_ITEMS = ['about', 'words', 'gallery', 'projects'] as const;
-type NavItem = (typeof NAV_ITEMS)[number];
+import { PAGES as NAV_ITEMS, type Page as NavItem } from '../pages';
 
 const REVEAL_AT: Record<NavItem, number> = {
   projects: 490,
@@ -20,7 +19,7 @@ const HIDE_AT: Record<NavItem, number> = {
 const StarIcon = ({ style, onAnimationEnd }: { style?: CSSProperties; onAnimationEnd?: () => void }) => (
   <svg
     viewBox="0 0 24 24"
-    fill="#FFFCEE"
+    fill="currentColor"
     aria-hidden="true"
     style={style}
     onAnimationEnd={onAnimationEnd}
@@ -98,7 +97,7 @@ export function SiteNav({
   const arrowAnimation = isAnimating
     ? (isClosing ? 'flyRight 1.2s linear both' : 'flyLeft 1.2s linear both')
     : !navOpen
-    ? 'starPulse 2s ease-in-out infinite'
+    ? 'starPulse 3.2s ease-in-out infinite'
     : undefined;
 
   return (
@@ -150,7 +149,6 @@ export function SiteNav({
               transition: 'opacity 0.35s ease',
               background: 'none',
               border: 'none',
-              color: '#FFFCEE',
               // Steps down a little on phones narrower than ~380px so the four items keep some breathing room
               fontSize: 'clamp(0.875rem, 4.2vw, 1rem)',
               fontWeight: 500,

@@ -72,7 +72,6 @@ const CAPTIONS: Record<string, string> = {
   'bpl.jpg':             'bpl',
   'hawaii.jpg':          'oahu',
   'vets.jpg':            'morg + zoe',
-  'les_cocottes.JPG':    'les cocottes',
   'shinsen.JPG':         'shinsen',
   'nye.jpg':             'nye 2025',
   'hike.jpg':            'hike',

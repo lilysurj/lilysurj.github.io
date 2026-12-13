@@ -23,7 +23,7 @@ export function PageLoader({ visible, blank = false }: { visible: boolean; blank
       style={{
         position: 'fixed',
         inset: 0,
-        background: '#002FA7',
+        background: 'var(--color-klein)',
         zIndex: 100,
         overflow: 'hidden',
         opacity: visible ? 1 : 0,

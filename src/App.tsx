@@ -5,13 +5,12 @@ import { HomePage } from './components/HomePage'
 import { PageView } from './components/PageView'
 import { GalleryPage } from './components/GalleryPage'
 import { AboutPage } from './components/AboutPage'
+import { ProjectsPage } from './components/ProjectsPage'
 import { NotFoundPage } from './components/NotFoundPage'
 import { PageLoader, LOADER_FADE_MS } from './components/PageLoader'
 import { ALL_PHOTOS } from './galleryMeta'
+import { PAGES, type Page } from './pages'
 
-// Keep in sync with PAGE_ROUTES in vite.config.ts
-const PAGES = ['about', 'words', 'gallery', 'projects'] as const;
-type Page = (typeof PAGES)[number];
 
 // GitHub Pages redirects /gallery to /gallery/, so ignore slashes
 const pageFromPath = (pathname: string): Page | null => {
@@ -106,6 +105,8 @@ export default function App() {
         <GalleryPage onBack={handleBack} onBackStart={handleBackStart} onNavigate={transitionTo} />
       ) : currentPage === 'about' ? (
         <AboutPage onBack={handleBack} onBackStart={handleBackStart} onNavigate={transitionTo} />
+      ) : currentPage === 'projects' ? (
+        <ProjectsPage onBack={handleBack} onBackStart={handleBackStart} onNavigate={transitionTo} />
       ) : currentPage ? (
         <PageView page={currentPage} onBack={handleBack} onBackStart={handleBackStart} onNavigate={transitionTo} />
       ) : (

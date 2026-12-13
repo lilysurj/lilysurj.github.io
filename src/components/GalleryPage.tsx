@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ALL_PHOTOS as PHOTOS, getCaption } from '../galleryMeta';
-import { SiteNav } from './SiteNav';
-
-type Page = 'about' | 'words' | 'gallery' | 'projects';
+import { PageShell, type PageProps } from './PageShell';
 
 const GAP = 6;
 const MIN_COL_WIDTH = 140;
@@ -29,14 +27,11 @@ function layoutColumns(count: number): number[][] {
   return cols;
 }
 
-export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () => void; onBackStart?: () => void; onNavigate?: (page: Page) => void }) {
-  const [visible, setVisible] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+export function GalleryPage(props: PageProps) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number>(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [cols, setCols] = useState(columnCount);
-  const containerRef = useRef<HTMLDivElement>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const stepLightbox = (delta: number) => {
@@ -44,11 +39,6 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
     setLightboxIdx(idx);
     setLightbox(PHOTOS[idx].src);
   };
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setVisible(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   useEffect(() => {
     const onResize = () => setCols(columnCount());
@@ -74,26 +64,11 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
   };
 
   return (
-    <div
-      ref={containerRef}
-      onScroll={(e) => setIsScrolled((e.target as HTMLDivElement).scrollTop > 80)}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: '#002FA7',
-        color: '#FFFCEE',
-        overflow: 'auto',
-        opacity: visible ? 1 : 0,
-        transition: 'opacity 0.3s ease',
-      }}
-    >
-      <div hidden={lightbox !== null} inert={lightbox !== null}>
-        <SiteNav startOpen hideNavItems={isScrolled} onNavigate={onNavigate} onCloseStart={onBackStart} onClose={onBack} />
-      </div>
+    <PageShell {...props} hideNav={lightbox !== null}>
 
       {/* Grid */}
       {PHOTOS.length === 0 ? (
-        <div style={{ padding: '2rem 1.5rem', opacity: 0.4, fontSize: '0.95rem', fontWeight: 500 }}>
+        <div className="page-content meta-text">
           Drop photos into <code style={{ fontFamily: 'monospace' }}>src/assets/gallery/</code> to display them here.
         </div>
       ) : (
@@ -151,7 +126,7 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
                       {caption && (
                         <span
                           style={{
-                            color: 'rgba(255,252,238,0.9)',
+                            opacity: 0.9,
                             fontSize: '1rem',
                             fontWeight: 400,
                             letterSpacing: '0.02em',
@@ -222,7 +197,7 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
                 left: '1.5rem',
                 right: '1.5rem',
                 textAlign: 'center',
-                color: 'rgba(255,252,238,0.9)',
+                opacity: 0.9,
                 fontSize: '1rem',
                 letterSpacing: '0.02em',
                 pointerEvents: 'none',
@@ -241,22 +216,8 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
                   stepLightbox(-1);
                 }}
                 aria-label="Previous photo"
-                style={{
-                  position: 'fixed',
-                  left: '1.25rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#FFFCEE',
-                  fontSize: '1.5rem',
-                  cursor: 'pointer',
-                  opacity: 0.6,
-                  padding: '0.5rem',
-                  transition: 'opacity 0.2s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-                onMouseLeave={e => (e.currentTarget.style.opacity = '0.6')}
+                className="icon-button"
+                style={{ left: '1.25rem', top: '50%', transform: 'translateY(-50%)', fontSize: '1.5rem' }}
               >
                 ←
               </button>
@@ -266,22 +227,8 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
                   stepLightbox(1);
                 }}
                 aria-label="Next photo"
-                style={{
-                  position: 'fixed',
-                  right: '1.25rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#FFFCEE',
-                  fontSize: '1.5rem',
-                  cursor: 'pointer',
-                  opacity: 0.6,
-                  padding: '0.5rem',
-                  transition: 'opacity 0.2s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-                onMouseLeave={e => (e.currentTarget.style.opacity = '0.6')}
+                className="icon-button"
+                style={{ right: '1.25rem', top: '50%', transform: 'translateY(-50%)', fontSize: '1.5rem' }}
               >
                 →
               </button>
@@ -292,26 +239,13 @@ export function GalleryPage({ onBack, onBackStart, onNavigate }: { onBack: () =>
           <button
             onClick={() => setLightbox(null)}
             aria-label="Close"
-            style={{
-              position: 'fixed',
-              top: '1.25rem',
-              right: '1.5rem',
-              background: 'none',
-              border: 'none',
-              color: '#FFFCEE',
-              fontSize: '1.25rem',
-              cursor: 'pointer',
-              opacity: 0.6,
-              padding: '0.5rem',
-              transition: 'opacity 0.2s',
-            }}
-            onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-            onMouseLeave={e => (e.currentTarget.style.opacity = '0.6')}
+            className="icon-button"
+            style={{ top: '1.25rem', right: '1.5rem', fontSize: '1.25rem' }}
           >
             ✕
           </button>
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

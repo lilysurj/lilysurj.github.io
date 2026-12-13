@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Site colors, defined once. Tailwind also turns these into classes like bg-klein / text-ivory. */
+@theme {
+  --color-klein: #002FA7;
+  --color-klein-dark: #00227A;
+  --color-ivory: #FFFCEE;
+}
+
 *,
 *::before,
 *::after {
@@ -14,7 +21,112 @@ html {
 body {
   margin: 0;
   font-family: 'Inter', sans-serif;
+  background: var(--color-klein);
+  color: var(--color-ivory);
   -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  /* Left edge for page text: clears the fixed nav star (1.5rem in, 32px wide) so it never crosses text on scroll */
+  --page-gutter: 4.5rem;
+}
+
+/* Full-screen page that fades in (PageShell toggles .page-visible) */
+.page {
+  position: fixed;
+  inset: 0;
+  background: var(--color-klein);
+  overflow: auto;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.page-visible { opacity: 1; }
+
+.page-content {
+  padding: 7rem 1.5rem 4rem var(--page-gutter);
+}
+
+/* Type scale shared by every page */
+.page-title {
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0 0 3rem;
+}
+
+.section-title {
+  font-size: clamp(1.875rem, 4.5vw, 3.375rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0 0 2rem;
+}
+
+.item-title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5rem;
+}
+
+.body-text {
+  font-size: 1.1rem;
+  line-height: 1.75;
+  opacity: 0.85;
+  margin: 0;
+}
+
+.meta-text {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  opacity: 0.6;
+  margin: 0;
+}
+
+/* Page layouts */
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  column-gap: 4rem;
+  align-items: start;
+}
+
+.project-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .project-row { grid-template-columns: 1fr; }
+  .project-links { flex-direction: row; gap: 1.25rem; margin-top: 0.75rem; }
+  .about-photo { order: -1; }
+  .about-text { max-width: 100% !important; width: 100%; }
+}
+
+/* Faint glyph buttons over the gallery lightbox (arrows, close) */
+.icon-button {
+  position: fixed;
+  padding: 0.5rem;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+  cursor: pointer;
+}
+
+.icon-button:hover { opacity: 1; }
+
+/* Works on <a> and <button> alike */
+.text-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
 }
 
 .name-letter {
@@ -40,14 +152,14 @@ body {
   bottom: -0.12em;
   z-index: -1;
   border-radius: 0.08em;
-  background: #00227A;
+  background: var(--color-klein-dark);
 }
 
 .name-tiles .name-letter::after {
   top: calc(50% - 0.01em);
   height: 0.02em;
   z-index: 1;
-  background: #002FA7;
+  background: var(--color-klein);
 }
 
 .name-tiles-done .name-letter::before,
@@ -66,7 +178,7 @@ body {
   line-height: 1;
   text-align: center;
   border-radius: 0.08em;
-  background: #00227A;
+  background: var(--color-klein-dark);
   backface-visibility: hidden;
 }
 
@@ -105,9 +217,9 @@ body {
 }
 
 @keyframes starPulse {
-  0%, 100% { transform: translateX(calc(100vw - 5rem)) rotate(0deg) scale(1); }
-  20%       { transform: translateX(calc(100vw - 5rem)) rotate(0deg) scale(1.25); }
-  40%       { transform: translateX(calc(100vw - 5rem)) rotate(0deg) scale(1); }
+  /* Four-fold symmetric star, so 90deg wraps back to 0deg seamlessly */
+  0%        { transform: translateX(calc(100vw - 5rem)) rotate(0deg); }
+  25%, 100% { transform: translateX(calc(100vw - 5rem)) rotate(90deg); }
 }
 
 @keyframes loaderShoot {
