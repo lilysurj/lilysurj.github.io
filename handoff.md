@@ -736,3 +736,24 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 - Year is fixed at 2026 (first publication), not computed.
 - tsc, lint, build pass; `dist` rebuilt. No visual check (Playwright isn't installed here). Not committed.
 - Follow-up: the footer made the about page always scroll, because its content was `minHeight: 100dvh` and the footer sat below that. Now `.page` is a flex column, about content is `flex: 1 0 auto`, and `.page-footer` has `margin-top: auto`, so content + footer share one screen (on other short pages the footer also sits at the bottom). Estimated about height at 1280 wide is ~635px, which should fit a 1366×768 laptop (~650px browser viewport). Not checked on screen: the Chrome extension wasn't connected and Playwright isn't installed. Rebuilt `dist`. Not committed.
+- Committed and pushed as 6b22766 (deploys via GitHub Pages).
+
+## 2026-12-13 — Mobile pass
+- Checked every page (home, about, projects, gallery, words, 404, lightbox) at 320×568 and iPhone 14 (390) with Playwright: no horizontal overflow, and layouts were already fine.
+- Lightbox used the original photos (4–7 MB each, 63 MB total). `galleryMeta.ts` `imageModules` now builds WebP copies capped at 2400px on the long edge (`fit: inside`, `withoutEnlargement`). Largest is now ~860 KB, and `dist` is 12 MB. Originals are no longer shipped.
+- Tap targets raised to 44px: nav star gets 6px padding with top/left moved back 6px, so the star is still drawn at 1.5rem and the fly/turn keyframes are unchanged; nav links padding 0.5rem → 0.75rem; `.icon-button` (lightbox arrows/close) min 44×44, centered.
+- `.icon-button:hover` only under `@media (hover: hover)`, so a tap doesn't leave it lit.
+- Left as is: the 4.5rem `--page-gutter` takes ~22% of a 320px screen, but it keeps the fixed star off the text.
+- tsc, lint, build pass. Not committed.
+
+## 2026-12-13 — Photo trail glitchy with a finger
+- Couldn't reproduce in Chrome touch emulation: touch and mouse drags gave the same event counts and photo spacing. So the glitch is likely iOS Safari behavior, not the trail logic.
+- `CursorPhotoTrail.tsx`: non-passive `touchmove` listener that calls `preventDefault` (iOS doesn't always honor `touch-action: none`, so a drag could rubber-band or scroll and cancel the pointer stream). Container also gets `user-select: none` and `-webkit-touch-callout: none` so a held finger doesn't bring up the selection loupe or long-press menu.
+- Verified with Playwright: the touch drag still spawns photos and tapping the nav star still opens the nav. tsc and lint pass. Not tested on a real phone. Not committed.
+- Not changed: photos spawn centered under the finger, so a finger covers part of each new photo. Could offset them upward for touch if that's part of the issue.
+
+## 2026-12-14 — Name letters overlapping on phones
+- The trail now works on the user's iPhone. But after the split-flap finished, the name's letters overlapped on phones.
+- Cause: on narrow screens the tile row is `scale(tileScale)` while flipping. When the name settles, `HomePage` measures each letter with `getBoundingClientRect`, which includes that scale (the transform is only starting its 700ms ease back). So each letter's settled width came out ~1–4px too narrow. Desktop never scales, so it was unaffected. The earlier mobile screenshots ran with reduced motion (no flap), so they missed it.
+- Fix: divide out the current scale (`nameRef` rect width / `offsetWidth`) before converting to em.
+- Verified with Playwright: iPhone 14 slots now match letter widths exactly (were -1.1 to -3.8px each); desktop still matches. tsc and lint pass. Not committed.

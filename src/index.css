@@ -117,13 +117,21 @@ body {
 /* Faint glyph buttons over the gallery lightbox (arrows, close) */
 .icon-button {
   position: fixed;
-  padding: 0.5rem;
+  /* 44px tap area around the glyph */
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   opacity: 0.6;
   transition: opacity 0.2s;
   cursor: pointer;
 }
 
-.icon-button:hover { opacity: 1; }
+/* Hover only where there is one, so a tap doesn't leave the button lit */
+@media (hover: hover) {
+  .icon-button:hover { opacity: 1; }
+}
 
 /* Works on <a> and <button> alike */
 .text-link {

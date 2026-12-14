@@ -121,14 +121,15 @@ export function SiteNav({
         aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
         style={{
           position: 'fixed',
-          top: '1.5rem',
-          left: '1.5rem',
+          // Padding grows the tap area to 44px; the offsets keep the star itself at 1.5rem
+          top: 'calc(1.5rem - 6px)',
+          left: 'calc(1.5rem - 6px)',
+          padding: 6,
           transform: arrowTransform,
           animation: arrowAnimation,
           '--start-angle': `${startAngle}deg`,
           background: 'none',
           border: 'none',
-          padding: 0,
           cursor: isAnimating ? 'default' : 'pointer',
           opacity: hideStar ? 0 : 1,
           visibility: hideStar ? 'hidden' : 'visible',
@@ -169,7 +170,8 @@ export function SiteNav({
               fontWeight: 500,
               letterSpacing: '0.03em',
               cursor: 'pointer',
-              padding: '0.5rem 0',
+              // Tall enough to tap (44px+) without moving the text
+              padding: '0.75rem 0',
             }}
           >
             {item}

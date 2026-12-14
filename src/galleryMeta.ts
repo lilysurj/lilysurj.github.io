@@ -1,6 +1,7 @@
+// Lightbox copies: WebP capped at 2400px on the long edge, since the multi-MB originals are slow on phone data
 const imageModules = import.meta.glob<{ default: string }>(
   './assets/gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP,gif,GIF,avif,AVIF}',
-  { eager: true },
+  { eager: true, query: { w: 2400, h: 2400, fit: 'inside', withoutEnlargement: true, format: 'webp' } },
 );
 
 // Small WebP copies of the gallery photos, generated at build time for the cursor trail

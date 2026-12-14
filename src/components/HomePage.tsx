@@ -84,10 +84,13 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [settledWidths, setSettledWidths] = useState<number[] | null>(null);
   useLayoutEffect(() => {
-    if (!done || !flap.animated) return;
+    if (!done || !flap.animated || !nameRef.current) return;
+    // On phones the row is still scaled down here (its transform is only starting to ease back),
+    // and getBoundingClientRect includes that, so divide it out or every letter comes out too narrow
+    const scale = nameRef.current.getBoundingClientRect().width / nameRef.current.offsetWidth;
     setSettledWidths(letterRefs.current.map(letter => {
       if (!letter) return TILE_WIDTH_EM;
-      return letter.getBoundingClientRect().width / parseFloat(getComputedStyle(letter).fontSize);
+      return letter.getBoundingClientRect().width / scale / parseFloat(getComputedStyle(letter).fontSize);
     }));
   }, [done, flap.animated]);
 

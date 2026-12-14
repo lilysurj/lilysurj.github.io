@@ -92,6 +92,16 @@ export function CursorPhotoTrail({
     [images, order, imageSizeRange, maxImages, lifespanMs],
   );
 
+  // iOS Safari doesn't always honor touch-action: none, so a finger drag can still rubber-band
+  // the page or start a scroll, which cancels the pointer stream mid-trail. Blocking touchmove stops that.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const blockTouchScroll = (e: TouchEvent) => e.preventDefault();
+    container.addEventListener('touchmove', blockTouchScroll, { passive: false });
+    return () => container.removeEventListener('touchmove', blockTouchScroll);
+  }, []);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container || disabled) return;
@@ -137,7 +147,8 @@ export function CursorPhotoTrail({
     <div
       ref={containerRef}
       className={className}
-      style={{ position: 'relative', ...style }}
+      // No text selection, loupe, or long-press menu taking over a finger held on the trail
+      style={{ position: 'relative', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...style }}
     >
       {children}
       {trail.map(item => (
