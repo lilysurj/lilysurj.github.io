@@ -1,6 +1,17 @@
 // Entries on the projects page. Add a project by adding an object to one of these lists.
 export type Project = { name: string; tags: string[]; blurb: string; stack?: string; links: { label: string; href: string }[] };
 
+export const STARTUPS: Project[] = [
+  {
+    name: 'andy',
+    tags: ['e-commerce', 'personalization', 'fashion'],
+    blurb:
+      "a personal shopper for people who know their taste but don't have time to dig for it. andy builds a taste profile from your pinterest boards and gives you a short set of picks, each with a reason, instead of an endless scroll. i'm a co-founder on a three-person team and lead front end and brand. we're currently beta testing with about 15 people, with around 50 on the waitlist.",
+    stack: 'supabase, vercel, posthog, pinterest api, stripe',
+    links: [{ label: 'site', href: 'https://www.shopandy.app/' }],
+  },
+];
+
 export const RESEARCH: Project[] = [
   {
     name: 'secure memory',

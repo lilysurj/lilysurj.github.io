@@ -757,3 +757,25 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 - Cause: on narrow screens the tile row is `scale(tileScale)` while flipping. When the name settles, `HomePage` measures each letter with `getBoundingClientRect`, which includes that scale (the transform is only starting its 700ms ease back). So each letter's settled width came out ~1–4px too narrow. Desktop never scales, so it was unaffected. The earlier mobile screenshots ran with reduced motion (no flap), so they missed it.
 - Fix: divide out the current scale (`nameRef` rect width / `offsetWidth`) before converting to em.
 - Verified with Playwright: iPhone 14 slots now match letter widths exactly (were -1.1 to -3.8px each); desktop still matches. tsc and lint pass. Not committed.
+- Committed and pushed as 2a29f62 (deploys via GitHub Pages).
+
+## 2026-12-14 — Added andy to projects
+- New `STARTUPS` list in `src/projects.ts` with andy (tags, blurb, stack as given by the user, `site` link to https://www.shopandy.app/).
+- `ProjectsPage` now renders three sections: startups (first), research, hackathons.
+- tsc, lint, build pass; `dist` rebuilt. No visual check. Not committed.
+
+## 2026-12-14 — LinkedIn on about page
+- About page contact line now reads "reach out at lsurjadinata [at] hmc [dot] edu or on linkedin." with `linkedin` linking to https://www.linkedin.com/in/lilysurjadinata/ (same `text-link` style, new tab).
+- tsc, lint, build pass; `dist` rebuilt. No visual check. Not committed.
+
+## 2026-12-14 — GitHub and Instagram on about page
+- Contact line now: "reach out at lsurjadinata [at] hmc [dot] edu, or find me on linkedin, github, and instagram." Links: https://www.linkedin.com/in/lilysurjadinata/, https://github.com/lilysurj, https://www.instagram.com/lilysurj/ (all `text-link`, new tab).
+- tsc, lint, build pass; `dist` rebuilt. No visual check (line is longer, may wrap; about page is meant to fit one laptop screen). Not committed.
+
+## 2026-12-14 — Local preview
+- Started the Vite dev server in the background at http://localhost:5173/ so the user can check the andy entry and the about page links.
+
+## 2026-12-14 — New about photo
+- About photo swapped to the NYC riverfront shot (user's `P1140588 2.jpg`), copied to `src/assets/lily-nyc.jpg`. Same 4:3 ratio as before, still served as 1120px WebP via `?w=1120&format=webp`.
+- Old `src/assets/lily.png` removed from the repo (deletion staged; still in git history).
+- tsc, lint, build pass; dev server hot-reloaded. Not committed.

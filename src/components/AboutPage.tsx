@@ -1,4 +1,4 @@
-import lilyPhoto from '../assets/lily.png?w=1120&format=webp';
+import lilyPhoto from '../assets/lily-nyc.jpg?w=1120&format=webp';
 import { PageShell, type PageProps } from './PageShell';
 
 export function AboutPage(props: PageProps) {
@@ -28,7 +28,7 @@ export function AboutPage(props: PageProps) {
           </p>
 
           <p className="body-text">
-            reach out at lsurjadinata [at] hmc [dot] edu
+            reach out at lsurjadinata [at] hmc [dot] edu, or find me on <a href="https://www.linkedin.com/in/lilysurjadinata/" target="_blank" rel="noreferrer" className="text-link">linkedin</a>, <a href="https://github.com/lilysurj" target="_blank" rel="noreferrer" className="text-link">github</a>, and <a href="https://www.instagram.com/lilysurj/" target="_blank" rel="noreferrer" className="text-link">instagram</a>.
           </p>
         </div>
 

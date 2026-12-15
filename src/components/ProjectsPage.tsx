@@ -1,12 +1,12 @@
 import { PageShell, type PageProps } from './PageShell';
-import { HACKATHONS, RESEARCH } from '../projects';
+import { HACKATHONS, RESEARCH, STARTUPS } from '../projects';
 
 export function ProjectsPage(props: PageProps) {
   return (
     <PageShell {...props}>
       {/* Content */}
       <div className="page-content">
-        {([['research', RESEARCH], ['hackathons', HACKATHONS]] as const).map(([heading, projects]) => (
+        {([['startups', STARTUPS], ['research', RESEARCH], ['hackathons', HACKATHONS]] as const).map(([heading, projects]) => (
           <div key={heading} style={{ marginBottom: '3.5rem' }}>
             <h1 className="section-title">{heading}</h1>
             {projects.map((project) => (
