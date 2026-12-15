@@ -1,4 +1,4 @@
-import lilyPhoto from '../assets/lily-nyc.jpg?w=1120&format=webp';
+import lilyPhoto from '../assets/lily.png?w=1120&format=webp';
 import { PageShell, type PageProps } from './PageShell';
 
 export function AboutPage(props: PageProps) {

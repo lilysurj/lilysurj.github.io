@@ -779,3 +779,8 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 - About photo swapped to the NYC riverfront shot (user's `P1140588 2.jpg`), copied to `src/assets/lily-nyc.jpg`. Same 4:3 ratio as before, still served as 1120px WebP via `?w=1120&format=webp`.
 - Old `src/assets/lily.png` removed from the repo (deletion staged; still in git history).
 - tsc, lint, build pass; dev server hot-reloaded. Not committed.
+- Committed and pushed as 6d9b8b8 (andy entry, about links, new photo; deploys via GitHub Pages).
+
+## 2026-12-14 — Reverted about photo
+- User wanted the old photo back. Restored `src/assets/lily.png` from git (6d9b8b8~1), removed `src/assets/lily-nyc.jpg`, pointed `AboutPage` import back at `lily.png`.
+- tsc, lint, build pass. Not committed (the NYC photo is still live until this is pushed).
