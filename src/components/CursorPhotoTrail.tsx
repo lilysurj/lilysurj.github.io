@@ -1,5 +1,4 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
 
 interface TrailItem {
   id: number;
@@ -152,25 +151,16 @@ export function CursorPhotoTrail({
     >
       {children}
       {trail.map(item => (
-        <motion.img
+        // Fade in, hold, fade out: the trailPhoto keyframes in index.css
+        <img
           key={item.id}
           src={item.src}
           alt=""
           draggable={false}
-          initial={{ x: '-50%', y: '-50%', rotate: item.rotation }}
-          animate={{
-            opacity: [0, 1, 1, 0],
-            scale: [0.82, 1, 1, 0.97],
-            x: '-50%',
-            y: '-50%',
-            rotate: item.rotation,
-          }}
-          transition={{
-            duration: lifespanMs / 1000,
-            times: [0, 0.1, 0.78, 1],
-            ease: ['easeOut', 'linear', 'easeIn'],
-          }}
+          className="trail-photo"
           style={{
+            '--trail-rotate': `${item.rotation}deg`,
+            animationDuration: `${lifespanMs}ms`,
             position: 'absolute',
             left: item.x,
             top: item.y,
@@ -180,7 +170,7 @@ export function CursorPhotoTrail({
             pointerEvents: 'none',
             userSelect: 'none',
             zIndex: trailZIndex,
-          }}
+          } as React.CSSProperties}
         />
       ))}
     </div>

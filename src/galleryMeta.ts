@@ -20,7 +20,7 @@ const gridModules = import.meta.glob<{ default: { src: string; w: number; h: num
 // Pinned spots in the gallery; every other photo fills in around the middle group
 const TOP = ['arlington.jpeg', 'metro.JPG', 'new_york.jpeg', 'boston.JPG', 'vets.jpg', 'friends.JPG'];
 const MIDDLE = ['bpl.jpg', 'green_beach.jpeg'];
-const BOTTOM = ['foothill_blvd.jpeg', 'blue_angels.jpg', 'ducks.jpg'];
+const BOTTOM = ['foothill_blvd.jpeg', 'blue_angels.jpg', 'ducks.jpeg'];
 
 function orderFilenames(filenames: string[]): string[] {
   const pinned = new Set([...TOP, ...MIDDLE, ...BOTTOM]);

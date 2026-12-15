@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import './index.css'
-// import { IntroOverlay } from './components/IntroOverlay'
 import { HomePage } from './components/HomePage'
 import { PageView } from './components/PageView'
 import { GalleryPage } from './components/GalleryPage'
@@ -53,6 +52,12 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [blanking, setBlanking] = useState(false);
   const navToken = useRef(0);
+
+  // Tab title follows the page shown, e.g. "about · lilysurj"; home is just "lilysurj"
+  useEffect(() => {
+    const label = notFound ? 'not found' : currentPage;
+    document.title = label ? `${label} · lilysurj` : 'lilysurj';
+  }, [currentPage, notFound]);
 
   const transitionTo = async (page: Page | null, updateUrl = true) => {
     const token = ++navToken.current;
@@ -113,7 +118,6 @@ export default function App() {
         <HomePage onNavigate={transitionTo} startOpen={returnedFromPage} />
       )}
       <PageLoader visible={loading || blanking} blank={blanking} />
-      {/* <IntroOverlay /> */}
     </>
   )
 }

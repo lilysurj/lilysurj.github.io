@@ -784,3 +784,31 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 ## 2026-12-14 — Reverted about photo
 - User wanted the old photo back. Restored `src/assets/lily.png` from git (6d9b8b8~1), removed `src/assets/lily-nyc.jpg`, pointed `AboutPage` import back at `lily.png`.
 - tsc, lint, build pass. Not committed (the NYC photo is still live until this is pushed).
+- Committed and pushed as 4991ad2 (deploys via GitHub Pages).
+
+## 2026-12-15 — Checked about photo
+- User asked where the about photo was. Confirmed `lily.png` in HEAD is byte-identical to the pre-NYC original (6d9b8b8~1) and the live site serves it (lily-BJfQltLX.webp, 200). No changes.
+
+## 2026-12-15 — Efficiency / best-practices review
+- Read-only review, no code changes. Main findings: framer-motion only used for cursor trail (~1/3 of 110KB gzip JS); stray `src/components/hike.jpg` (not in gallery, so its caption is orphaned); `ducks.jpg` pin vs `ducks.jpeg` file; gallery re-lays out whole grid on every hover; grid tiles are non-focusable divs with empty alt; no meta description/OG tags or per-page titles; about img lacks width/height; dead code (CursorPhotoTrailDemo, IntroOverlay, contactStarGrow); reduced-motion only covers starSpin; ~68MB of full-size originals tracked in git.
+- Saved the review to `review.md` in the project root (not committed).
+
+## 2026-12-15 — Fixed review.md items 1–11 (one agent per item)
+- 1: `galleryMeta.ts` bottom pin `ducks.jpg` → `ducks.jpeg`.
+- 2: `git mv src/components/hike.jpg src/assets/gallery/` — now in the gallery with its "hike" caption (unpinned).
+- 3: Photo trail uses CSS (`.trail-photo` + `@keyframes trailPhoto` in index.css, same timing/easing); framer-motion uninstalled. JS 343.9 KB / 109.9 KB gzip → 223.2 KB / 71.2 KB.
+- 4: Gallery hover state removed; caption overlay is CSS `group-hover` (touch unchanged); column layout `useMemo`'d on column count.
+- 5: Lightbox preloads neighbours (i±1, wraparound) while open.
+- 6: About `<img>` gets `width={1120} height={840}` + `height: auto`.
+- 7: index.html meta description, OG + Twitter tags (https://lilysurj.github.io/), new `public/og.jpg` (1200×630 crop of lily.png); per-page `document.title` set in App.tsx.
+- 8: Gallery tiles are `<button>`s with ivory focus-visible outline; alt text from captions; lightbox has role=dialog/aria-modal, focus moves in on open and back on close, grid `inert` while open.
+- 9: Reduced motion now also stops nav star pulse/flight, loader shoot (replaced by opacity fade), and the photo trail (disabled in HomePage).
+- 10: Deleted CursorPhotoTrailDemo.tsx, IntroOverlay.tsx, hand PNGs, `contactStarGrow`, stale comments in App.tsx. Possibly unused, left alone: `public/icons.svg`, exported `Project` type.
+- 11: 16 gallery originals resized to 3000px long edge (q88); gallery JPEGs 66.75 → 44 MB. lily.png (2000×1500) untouched. Originals backed up in the session scratchpad (`original-photos/`). History not rewritten — committing adds ~26 MB to .git; user deciding whether to keep.
+- lint + `npm run build` (tsc -b + vite) pass on the combined result; `dist` rebuilt. Only item 3 was browser-tested (Playwright, synthetic touch). Not committed.
+
+## 2026-12-15 — Removed site description
+- User doesn't want a description for now: deleted the `description`, `og:description` and `twitter:description` meta tags from index.html. Title, og:image and other preview tags kept. Build passes; `dist` rebuilt. Not committed.
+
+## 2026-12-15 — Reverted item 11 (photo resizing)
+- User chose to keep the full-size originals. Restored all 16 resized gallery photos (and hike.jpg) to their originals via `git checkout -- src/assets/gallery`; all 21 byte-identical to the backup. Gallery back to 66 MB. hike.jpg move is still staged. Build passes; `dist` rebuilt. Not committed.

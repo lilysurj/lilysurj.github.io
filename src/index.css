@@ -228,12 +228,6 @@ body {
   100% { transform: translateX(calc(100vw - 5rem)) rotate(-180deg); }
 }
 
-@keyframes contactStarGrow {
-  0%   { transform: scale(0); opacity: 0; }
-  8%   { opacity: 1; }
-  100% { transform: scale(30); opacity: 1; }
-}
-
 @keyframes starPulse {
   /* Four-fold symmetric star, so -90deg wraps back to 0deg seamlessly */
   0%        { transform: translateX(calc(100vw - 5rem)) rotate(0deg); }
@@ -249,6 +243,30 @@ body {
   to { transform: rotate(360deg); }
 }
 
+/* Home page photo trail: each photo is centered on the cursor, tilted by --trail-rotate,
+   and fades/scales over its lifespan (CursorPhotoTrail sets the duration inline) */
+.trail-photo {
+  transform: translate(-50%, -50%) rotate(var(--trail-rotate, 0deg));
+  animation: trailPhoto 600ms both;
+  will-change: transform, opacity;
+}
+
+@keyframes trailPhoto {
+  0%   { opacity: 0; transform: translate(-50%, -50%) rotate(var(--trail-rotate, 0deg)) scale(0.82); animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
+  10%  { opacity: 1; transform: translate(-50%, -50%) rotate(var(--trail-rotate, 0deg)) scale(1);    animation-timing-function: linear; }
+  78%  { opacity: 1; transform: translate(-50%, -50%) rotate(var(--trail-rotate, 0deg)) scale(1);    animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--trail-rotate, 0deg)) scale(0.97); }
+}
+
+@keyframes loaderFade {
+  from { opacity: 1; }
+  to   { opacity: 0.3; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [style*="starSpin"] { animation: none !important; }
+  /* Nav star: no idle turn and no flight across; it just sits at whichever end it belongs */
+  [style*="starPulse"], [style*="flyLeft"], [style*="flyRight"] { animation: none !important; }
+  /* Loader star holds still where the menu star sits and fades in and out instead of shooting across */
+  [style*="loaderShoot"] { left: 1.5rem !important; animation: loaderFade 0.8s ease-in-out infinite alternate !important; }
 }

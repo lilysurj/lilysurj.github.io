@@ -111,6 +111,8 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
 
   // Desktop-sized trail photos would cover most of a phone screen
   const isSmallScreen = window.matchMedia('(max-width: 640px)').matches;
+  // Photos chasing the pointer are a lot of motion; skip the trail entirely
+  const reduceMotion = prefersReducedMotion();
 
   return (
     <CursorPhotoTrail
@@ -122,7 +124,7 @@ export function HomePage({ onNavigate, startOpen = false }: { onNavigate?: (page
       imageSizeRange={isSmallScreen ? [110, 150] : [180, 240]}
       lifespanMs={1400}
       trailZIndex={1}
-      disabled={!done}
+      disabled={!done || reduceMotion}
       style={{
         position: 'fixed',
         inset: 0,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_PHOTOS as PHOTOS, getCaption } from '../galleryMeta';
 import { PageShell, type PageProps } from './PageShell';
 
@@ -30,8 +30,9 @@ function layoutColumns(count: number): number[][] {
 export function GalleryPage(props: PageProps) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number>(0);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [cols, setCols] = useState(columnCount);
+  // PHOTOS is a module constant, so the layout only changes with the column count
+  const columns = useMemo(() => layoutColumns(cols), [cols]);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const stepLightbox = (delta: number) => {
@@ -57,11 +58,33 @@ export function GalleryPage(props: PageProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [lightbox, lightboxIdx]);
 
-  const openLightbox = (src: string, idx: number) => {
+  // Load the photos on either side in the background, so flipping with arrows or swipes is instant.
+  // The lightbox shows the same src on every device, so that's what gets loaded
+  const lightboxOpen = lightbox !== null;
+  useEffect(() => {
+    if (!lightboxOpen || PHOTOS.length < 2) return;
+    [-1, 1].forEach(d => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = PHOTOS[(lightboxIdx + d + PHOTOS.length) % PHOTOS.length].src;
+    });
+  }, [lightboxOpen, lightboxIdx]);
+
+  // Keyboard users land on the close button when the lightbox opens, and back on their photo when it closes
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (lightboxOpen) closeButtonRef.current?.focus();
+    else openerRef.current?.focus({ preventScroll: true });
+  }, [lightboxOpen]);
+
+  const openLightbox = (src: string, idx: number, opener: HTMLButtonElement) => {
+    openerRef.current = opener;
     setLightbox(src);
     setLightboxIdx(idx);
-    setHoveredIdx(null);
   };
+
+  const altFor = (i: number) => getCaption(PHOTOS[i].filename) || `Photo ${i + 1} of ${PHOTOS.length}`;
 
   return (
     <PageShell {...props} hideNav={lightbox !== null}>
@@ -73,6 +96,8 @@ export function GalleryPage(props: PageProps) {
         </div>
       ) : (
         <div
+          // Keeps Tab inside the lightbox while it's open
+          inert={lightboxOpen}
           style={{
             display: 'flex',
             alignItems: 'stretch',
@@ -81,38 +106,47 @@ export function GalleryPage(props: PageProps) {
             paddingTop: '5rem',
           }}
         >
-          {layoutColumns(cols).map((col, c) => (
+          {columns.map((col, c) => (
             <div key={c} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
               {col.map(i => {
                 const { src, grid, filename, aspect } = PHOTOS[i];
                 const caption = getCaption(filename);
-                const isHovered = hoveredIdx === i;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={src}
-                    onClick={() => openLightbox(src, i)}
-                    onMouseEnter={() => setHoveredIdx(i)}
-                    onMouseLeave={() => setHoveredIdx(null)}
+                    onClick={e => openLightbox(src, i, e.currentTarget)}
+                    className="group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
                     style={{
                       position: 'relative',
                       display: 'block',
+                      width: '100%',
                       flexGrow: aspect,
                       marginBottom: `${GAP}px`,
+                      padding: 0,
+                      border: 'none',
+                      background: 'none',
+                      color: 'inherit',
+                      font: 'inherit',
                       cursor: 'zoom-in',
                     }}
                   >
                     <img
                       src={grid}
-                      alt=""
+                      alt={altFor(i)}
                       loading="lazy"
                       style={{ width: '100%', height: '100%', aspectRatio: `1 / ${aspect}`, objectFit: 'cover', display: 'block' }}
                     />
+                    {/* group-hover only applies on devices that can hover, so touch screens never
+                        see this overlay and get the caption in the lightbox instead.
+                        Hidden from screen readers since the img alt already reads the caption */}
                     <div
+                      aria-hidden="true"
+                      className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                       style={{
                         position: 'absolute',
                         inset: 0,
                         background: 'rgba(0, 0, 0, 0.52)',
-                        opacity: isHovered ? 1 : 0,
                         transition: 'opacity 0.25s ease',
                         display: 'flex',
                         flexDirection: 'column',
@@ -138,7 +172,7 @@ export function GalleryPage(props: PageProps) {
                         </span>
                       )}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -149,6 +183,9 @@ export function GalleryPage(props: PageProps) {
       {/* Lightbox */}
       {lightbox && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo viewer"
           onClick={() => setLightbox(null)}
           // Horizontal swipe flips photos on touch screens
           onTouchStart={e => {
@@ -177,7 +214,7 @@ export function GalleryPage(props: PageProps) {
         >
           <img
             src={lightbox}
-            alt=""
+            alt={altFor(lightboxIdx)}
             onClick={e => e.stopPropagation()}
             style={{
               maxWidth: '92vw',
@@ -190,6 +227,7 @@ export function GalleryPage(props: PageProps) {
           {/* Captions are shown on hover in the grid, so touch screens get them here instead */}
           {getCaption(PHOTOS[lightboxIdx].filename) && (
             <span
+              aria-hidden="true"
               className="[@media(hover:hover)]:hidden"
               style={{
                 position: 'fixed',
@@ -237,6 +275,7 @@ export function GalleryPage(props: PageProps) {
 
           {/* Close button */}
           <button
+            ref={closeButtonRef}
             onClick={() => setLightbox(null)}
             aria-label="Close"
             className="icon-button"

@@ -37,7 +37,9 @@ export function AboutPage(props: PageProps) {
           <img
             src={lilyPhoto}
             alt="lily surjadinata"
-            style={{ width: 'clamp(200px, 100%, 560px)', display: 'block' }}
+            width={1120}
+            height={840}
+            style={{ width: 'clamp(200px, 100%, 560px)', height: 'auto', display: 'block' }}
           />
         </div>
       </div>
