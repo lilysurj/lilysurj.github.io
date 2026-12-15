@@ -26,11 +26,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-:root {
-  /* Left edge for page text: clears the fixed nav star (1.5rem in, 32px wide) so it never crosses text on scroll */
-  --page-gutter: 4.5rem;
-}
-
 /* Full-screen page that fades in (PageShell toggles .page-visible) */
 .page {
   position: fixed;
@@ -47,12 +42,12 @@ body {
 .page-visible { opacity: 1; }
 
 .page-content {
-  padding: 7rem 1.5rem 4rem var(--page-gutter);
+  padding: 7rem 1.5rem 4rem;
 }
 
 .page-footer {
   margin-top: auto;
-  padding: 0 1.5rem 2rem var(--page-gutter);
+  padding: 0 1.5rem 2rem;
 }
 
 /* Type scale shared by every page */

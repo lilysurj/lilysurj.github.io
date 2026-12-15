@@ -812,3 +812,8 @@ Both use `color: inherit` and `textDecorationColor: rgba(255,252,238,0.4)` to ke
 
 ## 2026-12-15 — Reverted item 11 (photo resizing)
 - User chose to keep the full-size originals. Restored all 16 resized gallery photos (and hike.jpg) to their originals via `git checkout -- src/assets/gallery`; all 21 byte-identical to the backup. Gallery back to 66 MB. hike.jpg move is still staged. Build passes; `dist` rebuilt. Not committed.
+- Committed and pushed as 73167b8 (deploys via GitHub Pages). review.md left untracked.
+
+## 2026-12-15 — Nav star fades on scroll, gutter removed
+- `PageShell` now passes `hideStar={isScrolled}` to `SiteNav`, so on subpages the star fades out with the nav links after 80px of scroll and comes back when you scroll up.
+- Removed the `--page-gutter` (4.5rem) token; `.page-content` and `.page-footer` are back to a plain 1.5rem left padding. Build passes. Not committed.
